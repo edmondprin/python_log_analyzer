@@ -37,18 +37,25 @@ def parse_log_file(file_path):
     except (FileNotFoundError, PermissionError):
         return None
 
+entries = [
+    {"level": "ERROR", "message": "Connection timeout"},
+    {"level": "INFO", "message": "Application started"},
+    {"level": "ERROR", "message": "Database unavailable"},
+    {"level": "ERROR", "message": "Connection timeout"},
+]
 
 
-
-
-
-
-
-
-
+def count_errors(entries):
+    error_count = {}
+    for line in entries:
+        if line["level"].upper() == "ERROR":
+            message = line["message"]
+            error_count[message] = error_count.get(message, 0) + 1
+    return error_count
 
 
 if __name__ == "__main__": # pragma: no cover 
     
-    my_report = parse_log_file("/Users/edmondprin/Developer/log_analyzer/logs/application.log")
-    print(my_report)
+    # my_report = parse_log_file("/Users/edmondprin/Developer/log_analyzer/logs/application.log")
+    # print(my_report)
+    print(count_errors(entries))

@@ -1,5 +1,5 @@
 import pytest
-from log_analyzer.parser import parse_log_entry
+from log_analyzer.parser import parse_log_entry, count_errors
 
 
 @pytest.mark.parametrize("log, expected", [
@@ -71,3 +71,64 @@ def test_valid_entries(log, expected):
 
 def test_invalid_input(logs, expected):
     assert parse_log_entry(logs) == expected
+
+
+@pytest.mark.parametrize("entries,expected", [
+    pytest.param(
+        [
+            {"level": "ERROR", "message": "Connection failed"},
+            {"level": "INFO", "message": "Application started"},
+            {"level": "ERROR", "message": "Database unavailable"},
+            {"level": "WARNING", "message": "Low memory"},
+         ],
+        {
+            "Connection failed": 1, 
+            "Database unavailable": 1
+            },
+        id="mix-error-other-levels"
+    ),
+    pytest.param(    
+        [
+            {'level': 'error', 'message': 'Connection failed'},
+            {'level': 'error', 'message': 'Connection failed'},
+            {'level': 'error', 'message': 'Connection failed'},
+            {'level': 'error', 'message': 'Connection failed'},
+         ],
+         {
+            'Connection failed': 4
+         },
+         id="multiple_occurences_error"
+    ),
+    pytest.param(
+        [
+            {"level": "error", "message": "Backup failed"}, 
+            {"level": "error", "message": "Restart cancelled"}, 
+            {"level": "error", "message": "Update stopped"}, 
+            {"level": "error", "message": "App crashed"},
+            ],
+        {
+            "Backup failed": 1, 
+            "Restart cancelled": 1, 
+            "Update stopped": 1, 
+            "App crashed": 1
+            },
+        id="different-error-messages"
+    ),
+    pytest.param(
+        [
+            {"level": "INFO", "message": "Back up today"}, 
+            {"level": "WARNING", "message": "Low device storage"}, 
+            {"level": "INFO", "message": "macOS27 available"},
+            ],
+        {},
+        id="info/warning-levels-only"
+    ),
+    pytest.param(
+        [],
+        {},
+        id="empty-list"
+    )
+])
+
+def test_count_errors(entries,expected):
+    assert count_errors(entries) == expected
