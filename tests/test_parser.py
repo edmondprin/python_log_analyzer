@@ -1,5 +1,5 @@
 import pytest
-from log_analyzer.parser import parse_log_entry, count_errors
+from log_analyzer.parser import parse_log_entry, count_errors, count_warnings
 
 
 @pytest.mark.parametrize("log, expected", [
@@ -15,7 +15,7 @@ from log_analyzer.parser import parse_log_entry, count_errors
      pytest.param(
         "2026-12-21 19:35:52 WARNING Disk space low", 
         {"timestamp": "2026-12-21 19:35:52", "level": "WARNING", "message": "Disk space low"},id="valid-warning-entry"
-        )
+        ),
 ])
 
 def test_valid_entries(log, expected):
@@ -132,3 +132,58 @@ def test_invalid_input(logs, expected):
 
 def test_count_errors(entries,expected):
     assert count_errors(entries) == expected
+
+
+
+@pytest.mark.parametrize("entries,expected", [
+    pytest.param(
+        [
+            {"level": "WARNING", "message": "Low battery"},
+        ],
+        {
+            "Low battery": 1
+            },
+        id="single-warning-entry"
+    ),
+    pytest.param(
+        [
+            {"level": "WARNING", "message": "Connect to power"},
+            {"level": "ERROR", "message": "App crashed"},
+            {"level": "INFO", "message": "User added"},
+            {"level": "WARNING", "message": "Device too hot"},
+        ],
+        {
+            "Connect to power": 1, 
+            "Device too hot": 1,
+         },
+        id="mix-warning-other-levels"
+    ),
+    pytest.param(
+        [
+            {"level": "INFO", "message": "User added"},
+            {"level": "DEBUG", "message": "Test added"},
+            {"level": "ERROR", "message": "Reboot cancelled"},
+            {"level": "DEBUG", "message": "Pytest file created"},
+        ],
+        {},
+        id="no-warning-entry"
+    ),
+    pytest.param(
+        [
+            {"level": "warning", "message": "Device too hot"},
+            {"level": "warning", "message": "Battery too low"},
+            {"level": "warning", "message": "Device too hot"},
+            {"level": "warning", "message": "Battery too low"},
+            {"level": "warning", "message": "Device too hot"},
+            {"level": "warning", "message": "Device too hot"},
+        ],
+        {
+            "Device too hot": 4,
+            "Battery too low": 2,
+        },
+        id="several-occurrences-messages"
+    )
+])
+
+def test_count_warning(entries, expected):
+    assert count_warnings(entries) == expected
