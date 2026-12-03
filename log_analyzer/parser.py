@@ -1,12 +1,9 @@
 from datetime import date, time, datetime
-
-log = "2026-12-01 09:15:32 ERROR Connection failed"
-log2 = "2026-12-01 09:16:10 WARNING Disk space low"
-log3 = "2026-12-01 09:16:10 CRITICAL Disk space low"
-log4 = "2026-12-01 09:16:10 CRITICAL"
-log4 = "2026-12-34 39:16:10 CRITICAL Mission abandoned"
+from pathlib import Path
 
 VALID_LEVELS = {"ERROR", "WARNING", "DEBUG", "INFO"}
+
+
 
 def parse_log_entry(log):
     if not isinstance(log, str):
@@ -26,9 +23,32 @@ def parse_log_entry(log):
     except (IndexError, ValueError, TypeError):
         return None
 
-if __name__ == "__main__": # pragma: no cover 
 
-    print(parse_log_entry(log))
-    print(parse_log_entry(log2))
-    print(parse_log_entry(log3))
-    print(parse_log_entry(log4))
+
+def parse_log_file(file_path):
+    log_list = []
+    try:
+        with Path(file_path).open("r", encoding="utf-8") as file:
+            for line in file:
+                result = parse_log_entry(line)
+                if result:
+                    log_list.append(result)
+        return log_list
+    except (FileNotFoundError, PermissionError):
+        return None
+
+
+
+
+
+
+
+
+
+
+
+
+if __name__ == "__main__": # pragma: no cover 
+    
+    my_report = parse_log_file("/Users/edmondprin/Developer/log_analyzer/logs/application.log")
+    print(my_report)
