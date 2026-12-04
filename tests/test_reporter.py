@@ -31,6 +31,9 @@ def test_report_creation(report_path):
 def test_error_entries(report_path):
     assert str(results["log_levels"]["ERROR"]) in report_path.read_text()
 
+def test_warning_entries(report_path):
+    assert str(results["log_levels"]["WARNING"]) in report_path.read_text()
+
 def test_messages(report_path):
     messages = ["Database connection failed", "Authentication failed", "Slow response"]
     assert all (item in report_path.read_text() for item in messages)

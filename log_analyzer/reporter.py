@@ -1,20 +1,3 @@
-results = {
-    "total_entries": 150,
-    "log_levels": {
-        "ERROR": 25,
-        "WARNING": 35,
-        "INFO": 70,
-        "DEBUG": 20
-    },
-    "errors": {
-        "Database connection failed": 12,
-        "Authentication failed": 8
-    },
-    "warnings": {
-        "Slow response": 10
-    }
-}
-
 # We'll progressively append report sections and eventually combine everything into one string using "\n".join(report).
 def generate_text_report(results, output_path):
     '''Generate human-readable text report'''
@@ -32,7 +15,7 @@ def generate_text_report(results, output_path):
         report.append(f"{level}: {count}")
 
     report.append("")
-    
+
     report.extend(["ERROR DETAILS", "=" * 40])
 
     for message, count in results["errors"].items():
