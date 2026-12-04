@@ -1,22 +1,7 @@
 import pytest
-from log_analyzer.analyzer import count_log_levels
+from log_analyzer.analyzer import count_log_levels, count_by_level, count_errors, count_warnings
 
-# pytest --cov=log_count --cov-report=term-missing
-
-@pytest.mark.parametrize("logs,expected", [
-    ([], {}),
-    ( [
-        "2026-12-01 09:15:32 CRITICAL Application started"
-        ], {}),
-    ([
-        "2026-12-01 09:15:32",
-    "2026-12-01 09:16:10 DISK SPACE LOW",
-    "2026-12-01 09:17:22 UNAVAILABLE",
-    ], {})
-])
-
-def test_invalid_log_entries(logs, expected):
-    assert count_log_levels(logs) == expected
+# pytest --cov=log_analyzer --cov-report=term-missing
 
 
 @pytest.mark.parametrize("logs, expected", [
@@ -66,10 +51,110 @@ def test_invalid_log_entries_param(logs, expected):
     assert count_log_levels(logs) == expected
 
 
-'''
-test_normal_entries()
-test_empty_logs()
-test_unknown_log_levels()
-test_malformed_entries()
-test_mixed_valid_and_invalid_entries()
-'''
+@pytest.mark.parametrize("entries,expected", [
+    pytest.param(
+        [
+            {"level": "ERROR", "message": "Connection failed"},
+            {"level": "INFO", "message": "Application started"},
+            {"level": "ERROR", "message": "Database unavailable"},
+            {"level": "WARNING", "message": "Low memory"},
+         ],
+        {
+            "Connection failed": 1, 
+            "Database unavailable": 1
+            },
+        id="mix-error-other-levels"
+    )
+])
+
+def test_count_errors(entries,expected):
+    assert count_errors(entries) == expected
+
+
+
+@pytest.mark.parametrize("entries,expected", [
+    pytest.param(
+        [
+            {"level": "WARNING", "message": "Low battery"},
+        ],
+        {
+            "Low battery": 1
+            },
+        id="single-warning-entry"
+    )
+])
+
+def test_count_warnings(entries, expected):
+    assert count_warnings(entries) == expected
+
+
+@pytest.mark.parametrize("entries,level,expected", [
+    pytest.param(
+        [
+            {"level": "warning", "message": "turn off machine"},
+            {"level": "critical", "message": "remove user"},
+            {"level": "error", "message": "Update failed"},
+        ],
+        "error",
+        {
+            "Update failed": 1
+        },
+        id="error-entry-testing"
+    ),
+    pytest.param(
+        [
+            {"level": "debug", "message": "test added"},
+            {"level": "debug", "message": "test added"},
+            {"level": "error", "message": "Update failed"},
+        ],
+        "debug",
+        {
+            "test added": 2
+        },
+        id="debug-entry-testing"
+        ),
+    pytest.param(
+        [
+            {"level": "debug", "message": "test added"},
+            {"level": "warning", "message": "reboot machine"},
+            {"level": "error", "message": "Update failed"},
+        ],
+        "warning",
+        {
+            "reboot machine": 1
+        },
+        id="warning-entry-testing"
+            ),
+            pytest.param(
+                    [
+                        {"level": "ADMIN", "message": "Add user"},
+                        {"level": "UNKNOWN", "message": "Unknown entry"},
+                    ],
+                    "error",
+                    {},
+                    id="no-matching-level"
+                ),
+                pytest.param(
+                        # [{}] would generate KeyError
+                        [],
+                        "error",
+                        {},
+                        id="empty-input"
+                    ),
+                    pytest.param(
+                        [
+                            {"level": "Error", "message": "Backup failed"},
+                            {"level": "ERROR", "message": "Update blocked"},
+                            {"level": "error", "message": "Backup failed"},
+                        ],
+                        "error",
+                        {
+                            "Backup failed": 2,
+                            "Update blocked": 1,
+                            },
+                        id="case-insensitive-level-matching"
+                    )
+])
+
+def test_count_by_level(entries, level, expected):
+    assert count_by_level(entries, level) == expected

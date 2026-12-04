@@ -1,8 +1,9 @@
 from datetime import date, time, datetime
 from pathlib import Path
 
-VALID_LEVELS = {"ERROR", "WARNING", "DEBUG", "INFO"}
+# The parser transforms raw log data into structured entries.
 
+VALID_LEVELS = {"ERROR", "WARNING", "DEBUG", "INFO"}
 
 
 def parse_log_entry(log):
@@ -24,7 +25,6 @@ def parse_log_entry(log):
         return None
 
 
-
 def parse_log_file(file_path):
     log_list = []
     try:
@@ -37,52 +37,6 @@ def parse_log_file(file_path):
     except (FileNotFoundError, PermissionError):
         return None
 
-entries = [
-    {"level": "ERROR", "message": "Connection timeout"},
-    {"level": "INFO", "message": "Application started"},
-    {"level": "ERROR", "message": "Database unavailable"},
-    {"level": "ERROR", "message": "Connection timeout"},
-]
-
-
-def count_errors(entries):
-    error_count = {}
-    for line in entries:
-        if line["level"].upper() == "ERROR":
-            message = line["message"]
-            error_count[message] = error_count.get(message, 0) + 1
-    return error_count
 
 
 
-entries2 = [
-    {"level": "ERROR", "message": "Connection timeout"},
-    {"level": "WARNING", "message": "Battery low"},
-    {"level": "ERROR", "message": "Database unavailable"},
-    {"level": "ERROR", "message": "Connection timeout"},
-]
-
-
-entries3 = [
-    {"level": "WARNING", "message": "Low disk space"},
-    {"level": "INFO", "message": "Application started"},
-    {"level": "WARNING", "message": "Low disk space"},
-    {"level": "WARNING", "message": "High memory usage"},
-]
-
-def count_warnings(entries):
-    warning_count = {}
-    for line in entries:
-        if line["level"].upper() == "WARNING":
-            message = line["message"]
-            warning_count[message] = warning_count.get(message, 0) + 1
-    return warning_count
-
-
-if __name__ == "__main__": # pragma: no cover 
-    
-    # my_report = parse_log_file("/Users/edmondprin/Developer/log_analyzer/logs/application.log")
-    # print(my_report)
-    print(count_errors(entries))
-    print(count_warnings(entries2))
-    print(count_warnings(entries3))

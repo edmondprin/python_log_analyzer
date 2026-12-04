@@ -1,22 +1,5 @@
-logs = [
-    "2026-12-01 09:15:32 INFO Application started",
-    "2026-12-01 09:16:10 WARNING Disk space low",
-    "2026-12-01 09:17:22 ERROR Connection failed",
-    "2026-12-01 09:18:05 ERROR Database unavailable",
-    "2026-12-01 09:19:11 INFO Connection restored",
-    "2026-12-01 09:20:45 ERROR Request timeout",
-]
+# The analyzer examines structured entries and extracts useful information.
 
-
-logs2 = []
-
-logs3 = [
-    "2026-12-01 09:15:32",
-    "2026-12-01 09:16:10 DISK SPACE LOW",
-    "2026-12-01 09:17:22 UNAVAILABLE",
-]
-
-logs4 = [None, 123, ""]
 
 VALID_LEVELS = {"INFO", "WARNING", "ERROR", "DEBUG"}
 # set instead of list:
@@ -38,8 +21,21 @@ def count_log_levels(logs):
             pass
     return log_dict
 
-if __name__ == "__main__":
-    print(count_log_levels(logs))
-    print(count_log_levels(logs2))
-    print(count_log_levels(logs3))
-    print(count_log_levels(logs4))
+
+def count_by_level(entries, level):
+    count = {}
+    for line in entries:
+        if level.upper() == line["level"].upper():
+            message = line["message"]
+            count[message] = count.get(message, 0) + 1
+    return count
+
+# The wrapper should supply its own log level.
+def count_errors(entries):
+    return count_by_level(entries, "error")
+
+def count_warnings(entries):
+    return count_by_level(entries, "warning")
+
+if __name__ == "__main__": # pragma: no cover 
+    pass
