@@ -2,6 +2,9 @@ import pytest
 import csv 
 from log_analyzer.reporter import generate_text_report, generate_csv_report
 
+# csv.reader(file) returns an iterator that yields rows as lists.
+# read_text() is a pathlib.Path method returning a single string containing the entire file content. 
+
 results = {
     "total_entries": 150,
     "log_levels": {
@@ -66,3 +69,41 @@ def test_structured_row(csv_report):
         assert ["Error", "Authentication failed", "8"] in reader
         assert ["Warning", "Slow response", "10"] in reader
 
+
+empty_results = {
+    "total_entries": 0,
+    "log_levels": {
+    },
+    "errors": {
+    },
+    "warnings": {
+    }
+}
+
+@pytest.fixture
+def empty_csv_report(tmp_path):
+    report_path = tmp_path/"empty_report.csv"
+    generate_csv_report(empty_results, report_path)
+    return report_path
+
+def test_data_empty_csv_report(empty_csv_report):
+    with open(empty_csv_report, newline="") as file:
+        reader = list(csv.reader(file))
+        assert ["Summary", "Total entries", "0"] in reader 
+        assert len(reader) == 2
+
+
+@pytest.fixture
+def empty_text_report(tmp_path):
+    report_path = tmp_path/"empty_report.txt"
+    generate_text_report(empty_results, report_path)
+    return report_path
+
+def test_data_empty_txt_report(empty_text_report):
+    reader = empty_text_report.read_text()
+    assert "Total log entries: 0" in reader
+    assert "ERROR DETAILS" in reader
+    assert "WARNING DETAILS" in reader
+    assert "Database connection failed" not in reader
+
+# Now add an assertion confirming that the report doesn't contain any error or warning messages.
