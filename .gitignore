@@ -18,3 +18,10 @@ htmlcov/
 
 # OS
 .DS_Store
+
+# Generated reports and test output
+results/
+reports/
+test.csv
+test.txt
+tests_findings.txt
