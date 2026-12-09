@@ -1,0 +1,20 @@
+LOG ANALYSIS REPORT
+========================================
+
+Total log entries: 150
+
+LOG LEVEL SUMMARY
+----------------------------------------
+ERROR: 25
+WARNING: 35
+INFO: 70
+DEBUG: 20
+
+ERROR DETAILS
+========================================
+Database connection failed: 12
+Authentication failed: 8
+
+WARNING DETAILS
+========================================
+Slow response: 10

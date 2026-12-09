@@ -1,0 +1,9 @@
+Category,Name,Count
+Summary,Total entries,150
+Log level,ERROR,25
+Log level,WARNING,35
+Log level,INFO,70
+Log level,DEBUG,20
+Error,Database connection failed,12
+Error,Authentication failed,8
+Warning,Slow response,10
