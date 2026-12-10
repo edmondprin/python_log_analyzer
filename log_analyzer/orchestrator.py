@@ -46,4 +46,8 @@ def run_analysis(logs_path, report_format, output_dir):
 
 
 if __name__ == "__main__":
-    run_analysis("/Users/edmondprin/Developer/log_analyzer/logs/application.log", "csv", "results")
+    project_root = Path(__file__).resolve().parent.parent
+    logs_path = project_root / "logs" / "application.log"
+    output_dir = project_root / "results"
+
+    run_analysis(logs_path, "csv", output_dir)
